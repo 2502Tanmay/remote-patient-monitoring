@@ -1,0 +1,45 @@
+# Production-shaped local stack: one app container (UI + API + WebSocket) and
+# MySQL. Use it to smoke-test the real image before publishing:
+#
+#   cp .env.example .env      # then edit the values
+#   docker compose up --build
+#   open http://localhost:8080
+
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: rpm_db
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rpm_local_password}
+    command: ["--default-authentication-plugin=mysql_native_password"]
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/rpm_db?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rpm_local_password}
+      APP_JWT_SECRET: ${APP_JWT_SECRET:-local-development-secret-change-before-deploying-0123456789}
+      # The app's own origin, so the browser's WebSocket handshake is accepted.
+      APP_CORS_ALLOWED_ORIGINS: ${APP_CORS_ALLOWED_ORIGINS:-http://localhost:8080}
+      APP_DEMO_DATA_ENABLED: ${APP_DEMO_DATA_ENABLED:-true}
+      SPRING_JPA_SHOW_SQL: "false"
+    ports:
+      - "8080:8080"
+
+volumes:
+  mysql_data:

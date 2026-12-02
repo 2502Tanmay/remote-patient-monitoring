@@ -1,0 +1,22 @@
+# Local secrets - never commit real credentials
+.env
+.env.*
+!.env.example
+.dev.vars
+*.local
+
+# Local logs / build output
+*.log
+
+# Build output and dependencies - rebuilt by CI/Docker, never committed
+node_modules/
+dist/
+target/
+**/src/main/resources/static/
+
+# Deployment leftovers
+.env
+
+# Local backups / source archives (rebuildable duplicates)
+*.zip
+rpm_frontend_v3_updated_backup/

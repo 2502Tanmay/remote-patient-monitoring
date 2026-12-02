@@ -1,0 +1,34 @@
+# Render blueprint: one Docker web service that serves the UI, the REST API and
+# the WebSocket on a single URL. Import this repo at https://render.com, then
+# fill in the database variables when prompted (see DEPLOY.md).
+
+services:
+  - type: web
+    name: rpm-system
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      # Point these at a MySQL 8 instance (Render managed MySQL, Aiven, TiDB
+      # Cloud, ...). Render asks for the values when the blueprint is created.
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      # Generated once by Render and kept out of the repo.
+      - key: APP_JWT_SECRET
+        generateValue: true
+      # Must match the service URL exactly, e.g. https://rpm-system.onrender.com
+      # (the WebSocket handshake is rejected otherwise). Use * for a demo only.
+      - key: APP_CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: APP_DEMO_DATA_ENABLED
+        value: "true"
+      - key: SPRING_JPA_SHOW_SQL
+        value: "false"
+      - key: JAVA_OPTS
+        value: "-XX:MaxRAMPercentage=75"

@@ -1,0 +1,11 @@
+**/node_modules
+**/target
+**/dist
+**/*.zip
+rpm_frontend_v3_updated_backup
+.git
+.github
+.freebuff
+.env
+.env.*
+*.log
